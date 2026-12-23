@@ -1,0 +1,95 @@
+---
+import { PLANETS, CENTRE, ring, size, toJd, angle, spot, labels, marsLine } from '../lib/orbits';
+import { longDate } from '../lib/content';
+// Drawn at build time for the day of the build; the script below moves it to the visitor's day.
+const now = new Date();
+const day = now.toISOString().slice(0, 10);
+const jd = toJd(Date.parse(day + 'T12:00Z'));
+const angles = PLANETS.map((_, i) => angle(i, jd));
+---
+<div class="orrery" id="orrery">
+  <svg viewBox="14 14 532 532" role="img" aria-labelledby="orrery-title">
+    <title id="orrery-title">Diagram of the eight planets around the Sun on {longDate(now)}</title>
+    {PLANETS.map((_, i) => <circle class="ring" cx={CENTRE} cy={CENTRE} r={ring(i)} />)}
+    <circle class="sun" cx={CENTRE} cy={CENTRE} r="17" />
+    {angles.map((a, i) => {
+      const p = spot(i, a);
+      return <circle class={`planet ${PLANETS[i].toLowerCase()}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={size(i)} />;
+    })}
+    <g class="names">
+      {labels(angles).map((l, i) => <text x={l.x.toFixed(1)} y={l.y.toFixed(1)} text-anchor={l.anchor}>{PLANETS[i]}</text>)}
+    </g>
+  </svg>
+  <form id="orrery-form" hidden>
+    <label for="orrery-date">Planets on</label>
+    <input type="date" id="orrery-date" min="1800-01-01" max="2049-12-31" value={day} aria-describedby="orrery-hint" />
+    <button type="button" id="orrery-today">Today</button>
+    <span id="orrery-hint">Try your birthday.</span>
+  </form>
+  <p class="readout" id="orrery-readout" aria-live="polite">{marsLine(jd)}</p>
+  <p class="small">Worked out in your browser by the orbit engine I wrote for <a href="/projects/astronotes/">AstroNotes</a>. The directions are real; the distances are evenly spaced so everything fits.</p>
+</div>
+
+<script>
+  import { PLANETS, angle, spot, labels, marsLine, toJd } from '../lib/orbits';
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const input = $<HTMLInputElement>('#orrery-date');
+  const dots = document.querySelectorAll('.planet');
+  const names = $<SVGGElement>('.names');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const TURN = 2 * Math.PI;
+  let shown: number[] = [];
+  let frame = 0;
+
+  const local = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  function draw(angles: number[]) {
+    shown = angles;
+    angles.forEach((a, i) => {
+      const p = spot(i, a);
+      dots[i].setAttribute('cx', p.x.toFixed(1));
+      dots[i].setAttribute('cy', p.y.toFixed(1));
+    });
+  }
+
+  function arrive(angles: number[]) {
+    draw(angles);
+    labels(angles).forEach((l, i) => {
+      const name = names.children[i];
+      name.setAttribute('x', l.x.toFixed(1));
+      name.setAttribute('y', l.y.toFixed(1));
+      name.setAttribute('text-anchor', l.anchor);
+    });
+    names.classList.remove('moving');
+  }
+
+  function show(day: string, animate: boolean) {
+    if (!input.validity.valid || !day) return; // half-typed or out of range: keep the last date
+    const ms = Date.parse(day + 'T12:00Z');
+    const jd = toJd(ms);
+    const to = PLANETS.map((_, i) => angle(i, jd));
+    $('#orrery-title').textContent = 'Diagram of the eight planets around the Sun on ' +
+      new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    $('#orrery-readout').textContent = marsLine(jd);
+    cancelAnimationFrame(frame);
+    if (!animate || still.matches) return arrive(to);
+    // Each planet takes the shorter way round to its new place.
+    const from = shown, step = to.map((a, i) => ((a - from[i] + 3 * Math.PI) % TURN + TURN) % TURN - Math.PI);
+    names.classList.add('moving'); // names come back when the planets stop
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / 900)), e = 1 - (1 - k) ** 3;
+      draw(from.map((a, i) => a + step[i] * e));
+      if (k < 1) frame = requestAnimationFrame(tick);
+      else arrive(to);
+    };
+    frame = requestAnimationFrame(tick);
+  }
+
+  const today = (animate: boolean) => { input.value = local(new Date()); show(input.value, animate); };
+  input.addEventListener('change', () => show(input.value, true));
+  $('#orrery-today').addEventListener('click', () => today(true));
+  $('#orrery-form').addEventListener('submit', (e) => e.preventDefault());
+  today(false);
+  $<HTMLFormElement>('#orrery-form').hidden = false;
+</script>

@@ -1,0 +1,112 @@
+# Every project on the site comes from this file. The order here is the order on the page.
+# To add one, copy a block, change it, and run "npm run build". A missing or misspelled
+# field stops the build with a message that names it.
+#
+# Required: id (used in the address: /projects/<id>/), name, tagline, summary, status,
+#           problem, built, tech, proof, links
+# Optional: limits, image, terminal
+
+- id: astronotes
+  name: AstroNotes
+  tagline: A notes app that files and searches your notes on your own device, with an astronomy corner.
+  summary: >-
+    Markdown notes that link to each other, sort themselves into folders and can be searched by
+    meaning, using a small AI model that runs in the browser. The astronomy side shows where the
+    planets are, where the space station is, and what NASA has published today. I built it for my brother.
+  status: Version 2.0, live
+  problem: >-
+    Searching notes by meaning usually involves sending them to somebody else’s server.
+    I built AstroNotes for my brother so that the notes, the sorting and the AI search all stay in his
+    browser, next to an animated solar system and live space data.
+  built:
+    - An editor that formats Markdown as you type, with links between notes, tags, maths and a graph of how everything connects.
+    - Auto-sort. Each new note is compared with the folders you already have. A clear match is filed, with an undo; anything less certain is only a suggestion.
+    - Search by meaning. A sentence model runs in a background thread and re-reads only the passages that changed. It is off until you turn it on.
+    - An orbit engine in Rust, compiled to WebAssembly, with a TypeScript version that takes over if WebAssembly can’t load.
+    - A small Cloudflare Worker that keeps the NASA key off the website and caches NASA’s answers.
+    - Notes saved as ordinary Markdown files in a folder you choose, where edits on either side are kept in step.
+  tech: [TypeScript, Vite, Rust, WebAssembly, CodeMirror 6, transformers.js, Cloudflare Workers, Playwright]
+  proof:
+    - label: 191 browser checks
+      detail: They run on every pull request and cover sync conflicts, script injection, page weight and accessibility in both themes.
+      url: https://github.com/iayush-2005/astronotes/blob/main/qa/qa_suite.py
+    - label: 167 unit tests
+      detail: 148 in TypeScript, 14 for merging synced notes, and 5 in Rust.
+      url: https://github.com/iayush-2005/astronotes/tree/main/src/lib
+    - label: Orbits within 0.2°
+      detail: Planet positions compared with two independent references, for dates from 1800 to 2050.
+      url: https://github.com/iayush-2005/astronotes/tree/main/qa/accuracy
+    - label: Released, not just pushed
+      detail: Version 2.0.0 came out on 23 December 2026 with written release notes.
+      url: https://github.com/iayush-2005/astronotes/releases/tag/v2.0.0
+  limits:
+    - Google Drive sync is built and tested, but switched off on the public site.
+    - Keeping notes in a folder needs Chrome, Edge or Opera. Other browsers can import and export instead.
+    - AI search downloads about 50 MB the first time you turn it on.
+  image:
+    light: /images/astronotes-light.webp
+    dark: /images/astronotes-dark.webp
+    width: 1440
+    height: 900
+    alt: AstroNotes with a list of notes on the left and an open note on the right, which contains a live diagram of the planets.
+  links:
+    - { label: Open AstroNotes, url: https://iayush-2005.github.io/astronotes/ }
+    - { label: Code on GitHub, url: https://github.com/iayush-2005/astronotes }
+
+- id: autodep
+  name: autodep
+  tagline: A command-line tool that finds the packages a Python project really needs and refuses the dangerous ones.
+  summary: >-
+    It reads a Python project without running it, compares what the code imports with what is declared
+    and installed, and offers to fix the difference. Names that look misspelled or invented, or that are
+    only days old, are stopped before they reach your computer.
+  status: Version 0.2, beta
+  problem: >-
+    AI tools sometimes invent package names, and attackers register them. A tool that installs
+    whatever a file imports will happily fetch a trap. I wanted one that checks first, explains
+    itself, and changes nothing until you say yes.
+  built:
+    - A scanner that reads scripts and Jupyter notebooks as text, so the project’s own code never runs.
+    - Import-to-package matching, so yaml becomes PyYAML. It uses a list made from the 5,000 most downloaded packages and checks PyPI for the rest.
+    - A safety guard that stops names which don’t exist, resemble a popular package, are too new, or have a known security problem.
+    - Edits to pyproject.toml and requirements files that keep your comments and layout.
+    - An interactive session for people, and exit codes, GitHub annotations and SARIF for automated checks.
+    - An optional AI helper that can suggest a package but can’t install one. Its suggestions go through the same guard.
+  tech: [Python, uv, pytest, mypy, Ruff, GitHub Actions]
+  proof:
+    - label: 167 tests
+      detail: They cover the scanner, the guard, installs and file edits. The build fails if coverage drops below 85%.
+      url: https://github.com/iayush-2005/autodep/tree/main/tests
+    - label: Five Python versions
+      detail: Every change is tested on Python 3.11 to 3.15, with strict type checking.
+      url: https://github.com/iayush-2005/autodep/actions/workflows/ci.yml
+    - label: Written security promises
+      detail: What the tool guarantees, and what it says it can’t.
+      url: https://github.com/iayush-2005/autodep/blob/main/SECURITY.md
+    - label: Design notes
+      detail: How an import turns into a package, step by step.
+      url: https://github.com/iayush-2005/autodep/blob/main/docs/DESIGN.md
+  limits:
+    - It isn’t on PyPI yet, so you install it from GitHub.
+    - Imports that are put together while a program runs can’t be seen, because nothing is run.
+    - It is tested on Linux. Windows and macOS tests run, but aren’t required to pass yet.
+  terminal:
+    caption: Findings from the example project in the repository, with the wording shortened.
+    text: |
+      $ autodep broken_project --check
+
+      AD001 error
+        PyYAML (import yaml) is not declared
+      AD003 error
+        httpx is only listed for development
+      AD004 error
+        reqeusts: no package with this name
+        on PyPI; did you mean requests?
+      AD005 error
+        jinja2: version 2.10 has 6 known
+        security problems
+
+      4 errors, 2 warnings
+  links:
+    - { label: Code on GitHub, url: https://github.com/iayush-2005/autodep }
+    - { label: How to install it, url: https://github.com/iayush-2005/autodep#quick-start }

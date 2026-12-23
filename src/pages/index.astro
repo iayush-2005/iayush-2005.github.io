@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Orrery from '../components/Orrery.astro';
+import Shot from '../components/Shot.astro';
+import { profile } from '../data/profile';
+import { getProjects } from '../lib/content';
+const projects = await getProjects();
+---
+<Base description="Computer science undergraduate in India. Projects with live demos, tests and write-ups: AstroNotes and autodep.">
+  <section class="hero" aria-labelledby="headline">
+    <div class="wrap">
+      <div class="words">
+        <h1 id="headline">{profile.headline}</h1>
+        <p class="lead">{profile.intro}</p>
+        <p class="lead">{profile.lookingFor}</p>
+        <p class="actions"><a class="button" href="#projects">See the projects</a> <a href="#contact">Get in touch</a></p>
+      </div>
+      <Orrery />
+    </div>
+  </section>
+
+  <section id="projects" class="wrap" aria-labelledby="projects-h">
+    <h2 id="projects-h">Projects</h2>
+    {projects.map(({ id, data: p }) => (
+      <article class="project">
+        <div class="body">
+          <h3><a href={`/projects/${id}/`}>{p.name}</a></h3>
+          <p class="status">{p.status}</p>
+          <p>{p.summary}</p>
+          <ul class="proof-short">
+            {p.proof.slice(0, 3).map((x) => <li><strong>{x.label}.</strong> {x.detail}</li>)}
+          </ul>
+          <p class="actions">
+            <a class="button" href={`/projects/${id}/`}>How {p.name} works</a>
+            <a href={p.links[0].url}>{p.links[0].label}</a>
+          </p>
+        </div>
+        <Shot project={p} />
+      </article>
+    ))}
+  </section>
+
+  <section id="about" class="wrap about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <div>
+      {profile.photo && <img class="photo" src={profile.photo} width="160" height="160" alt={profile.name} loading="lazy" />}
+      {profile.about.map((t) => <p>{t}</p>)}
+    </div>
+  </section>
+
+  <section id="contact" class="wrap about" aria-labelledby="contact-h">
+    <h2 id="contact-h">Contact</h2>
+    <div>
+      <p>Email is the quickest way to reach me, whether it’s about a role or one of the projects.</p>
+      <ul class="contact">
+        <li><span>Email</span> <a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        <li><span>LinkedIn</span> <a href={profile.linkedin}>linkedin.com/in/a-143-t</a></li>
+        <li><span>GitHub</span> <a href={profile.github}>github.com/iayush-2005</a></li>
+        {profile.cv && <li><span>CV</span> <a href={profile.cv}>Download as PDF</a></li>}
+      </ul>
+    </div>
+  </section>
+</Base>

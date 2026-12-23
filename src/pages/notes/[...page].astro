@@ -1,0 +1,38 @@
+---
+// One file makes the list (/notes/) and every post (/notes/<file name>/).
+// With no published posts it makes nothing, and the menu has no Notes link.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNotes, longDate } from '../../lib/content';
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  if (!notes.length) return [];
+  return [
+    { params: { page: undefined }, props: { notes, note: undefined } },
+    ...notes.map((note) => ({ params: { page: note.id }, props: { notes, note } })),
+  ];
+}
+const { notes, note } = Astro.props;
+const Content = note && (await render(note)).Content;
+---
+{note && Content ? (
+  <Base title={note.data.title} description={note.data.description} type="article">
+    <article class="wrap case prose">
+      <header>
+        <h1>{note.data.title}</h1>
+        <p class="status"><time datetime={note.data.date.toISOString().slice(0, 10)}>{longDate(note.data.date)}</time></p>
+      </header>
+      <Content />
+      <p class="next"><a href="/notes/">All notes</a></p>
+    </article>
+  </Base>
+) : (
+  <Base title="Notes" description="Things I worked out while building, written down.">
+    <div class="wrap case">
+      <h1>Notes</h1>
+      <ul class="list">
+        {notes.map((n) => <li><h2><a href={`/notes/${n.id}/`}>{n.data.title}</a></h2><p>{n.data.description}</p><p class="status">{longDate(n.data.date)}</p></li>)}
+      </ul>
+    </div>
+  </Base>
+)}

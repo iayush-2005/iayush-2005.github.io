@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>['data'] }
+const { project: p } = Astro.props;
+---
+{p.image && (
+  <div class="shot">
+    <img class:list={[p.image.dark && 'only-light']} src={p.image.light} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" decoding="async" />
+    {p.image.dark && <img class="only-dark" src={p.image.dark} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" decoding="async" />}
+  </div>
+)}
+{!p.image && p.terminal && (
+  <figure class="terminal">
+    <pre tabindex="0" role="region" aria-label={`${p.name} output`}><code>{p.terminal.text.trimEnd()}</code></pre>
+    <figcaption>{p.terminal.caption}</figcaption>
+  </figure>
+)}

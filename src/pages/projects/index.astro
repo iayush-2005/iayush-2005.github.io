@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/content';
+const projects = await getProjects();
+---
+<Base title="Projects" description="Everything I’ve built and written up, with a way to check each one.">
+  <div class="wrap case">
+    <h1>Projects</h1>
+    <ul class="list">
+      {projects.map(({ id, data: p }) => <li><h2><a href={`/projects/${id}/`}>{p.name}</a></h2><p>{p.tagline}</p><p class="status">{p.status}</p></li>)}
+    </ul>
+  </div>
+</Base>

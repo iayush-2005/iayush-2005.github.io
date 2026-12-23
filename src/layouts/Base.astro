@@ -1,0 +1,96 @@
+---
+import font from '@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2?url';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { profile } from '../data/profile';
+import { getNotes } from '../lib/content';
+
+interface Props { title?: string; description: string; card?: string; type?: 'website' | 'article' }
+const { title, description, card = 'home', type = 'website' } = Astro.props;
+const full = title ? `${title} | ${profile.name}` : `${profile.name}, software developer`;
+const url = new URL(Astro.url.pathname, Astro.site);
+// A page without its own preview card uses the home one.
+const og = new URL(existsSync(`public/og/${card}.png`) ? `/og/${card}.png` : '/og/home.png', Astro.site);
+const hasNotes = (await getNotes()).length > 0;
+const home = Astro.url.pathname === '/';
+const missing = Astro.url.pathname.startsWith('/404');
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: profile.name, url: Astro.site,
+  sameAs: [profile.github, profile.linkedin],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title ?? profile.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${title ?? profile.name}. ${description}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {home && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <!-- Runs before the first paint. The key has its own name because AstroNotes shares this
+         address, and so this browser storage. Never call localStorage.clear() on this site. -->
+    <script is:inline>
+      try { const t = localStorage.getItem('portfolio.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="name" href="/" aria-current={home ? 'page' : undefined}>{profile.name}</a>
+        <nav aria-label="Main">
+          <a href="/#projects">Projects</a>
+          {hasNotes && <a href="/notes/">Notes</a>}
+          <a href="/#about">About</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <button type="button" id="theme" hidden>Dark</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site">
+      <div class="wrap">
+        <p>No cookies and no tracking. <a href="https://github.com/iayush-2005/iayush-2005.github.io">See how this site is built</a>.</p>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#theme')!;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.dataset.theme ?? (system.matches ? 'dark' : 'light');
+      const label = () => {
+        const next = current() === 'dark' ? 'Light' : 'Dark';
+        button.textContent = next;
+        button.setAttribute('aria-label', `${next} theme`);
+      };
+      button.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        // Going back to the system's own setting forgets the choice.
+        try {
+          if (next === (system.matches ? 'dark' : 'light')) localStorage.removeItem('portfolio.theme');
+          else localStorage.setItem('portfolio.theme', next);
+        } catch {}
+        label();
+      });
+      system.addEventListener('change', label);
+      label();
+      button.hidden = false;
+    </script>
+  </body>
+</html>
