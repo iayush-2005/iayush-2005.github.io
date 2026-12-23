@@ -1,0 +1,8 @@
+---
+import SortDemo from './SortDemo.astro';
+import GuardDemo from './GuardDemo.astro';
+interface Props { name?: 'sort' | 'guard' }
+const { name } = Astro.props;
+---
+{name === 'sort' && <SortDemo />}
+{name === 'guard' && <GuardDemo />}

@@ -40,7 +40,7 @@ export function helio3(i: number, jd: number): [number, number, number] {
   const M = rad((((d + 180) % 360) + 360) % 360 - 180);
   return orbitPoint(el, kepler(M, el[1]));
 }
-function dist(i: number, jd: number): number {
+export function dist(i: number, jd: number): number {
   const p = helio3(i, jd), o = i === EARTH ? [0, 0, 0] : helio3(EARTH, jd);
   return Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
 }
@@ -99,3 +99,7 @@ export const marsLine = (jd: number) => {
   const km = dist(3, jd) * 149.5978707;
   return `Mars is ${Math.round(km)} million km from Earth, so its light takes ${Math.round((km * 1e6) / 299792.458 / 60)} minutes to arrive.`;
 };
+
+/** Length of a planet's year, in Earth years. */
+export const year = (i: number) => 36000 / EL[i][1][3];
+export const FIRST_DAY = 2378496.5, LAST_DAY = 2470172.5;

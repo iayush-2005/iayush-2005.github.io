@@ -1,0 +1,21 @@
+---
+import { examples, sampleNotes } from '../data/sample-notes';
+const folders = [...new Set(sampleNotes.map((n) => n.folder))];
+---
+<section class="demo sort" aria-labelledby="sort-h" data-demo>
+  <h3 id="sort-h">Write a note and watch it find its folder</h3>
+  <canvas class="map" aria-hidden="true"></canvas>
+  <form>
+    <label for="sort-text">Your note</label>
+    <textarea id="sort-text" rows="3" maxlength="300">{examples[0].text}</textarea>
+    <div class="row">
+      <button type="submit" class="button">Sort it</button>
+      <span role="group" aria-label="Examples" class="chips">{examples.map((e) => <button type="button" data-text={e.text}>{e.label}</button>)}</span>
+    </div>
+  </form>
+  <p class="result" aria-live="polite">Folders here: {folders.join(', ')}.</p>
+  <p class="small">The same scoring code as AstroNotes, running on this page with {sampleNotes.length} made-up notes. You can drag the dots.</p>
+</section>
+<script>
+  import '../scripts/sort-demo.ts';
+</script>

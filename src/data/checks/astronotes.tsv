@@ -1,0 +1,191 @@
+Functional	App loads with sample notes, no script errors
+Functional	Create + save note (Ctrl+S)
+Functional	Wiki link to existing note is blue, missing note is orange
+Functional	KaTeX 0.19.1 loads with its integrity hash and renders math
+Functional	Ticking a task writes [x] into the note
+Functional	Search filters the list
+Functional	Tag filter
+Functional	Renaming a note rewrites [[links]] in other notes
+Functional	Delete needs a second click; Undo restores the note
+Functional	Clicking an orange link opens a new note with that title
+Functional	Unsaved edit survives a reload
+Functional	Backup export -> wipe -> import restores every note exactly
+Functional	Import an Obsidian .md file
+Functional	Typing then saving instantly leaves no error and no stale draft
+Functional	No script errors during the whole flow
+Security	XSS: 10 payloads in title and body do not execute or inject elements
+Security	XSS: malicious imported backup (id, title) is inert
+Security	No API keys or secrets in client code
+Security	config.js holds only a Worker address and a Client ID, both safe values
+Security	Third-party scripts pinned to exact versions with integrity hashes
+Resilience	Two open tabs: saving in one does not wipe notes from the other
+Resilience	Storage disabled: app still works and warns the user
+Performance	Orbit animation frame rate (headless, software rendering)
+Functional	Engine badge names the engine actually running
+Resilience	Rust build missing: falls back to JavaScript engine and says so
+Functional	Selecting Venus shows distance, light time and next close approach
+Resilience	ISS API unreachable: simulated orbit with an honest notice
+Network	ISS API reachable (mocked contract): live mode, values shown, notice hidden
+Sync	Without a Client ID, sync is off and says how to turn it on
+Sync	With a Client ID, a "Sign in with Google" button appears
+Sync	First sign-in uploads all notes to the app folder in Drive
+Sync	Second device downloads them, without duplicating its own sample notes
+Sync	An edit on one device appears on the other (auto-sync 2 s after saving)
+Sync	Offline edits are kept and the status says Offline
+Sync	Same note edited on both devices: both versions kept, user told
+Sync	A deletion spreads to the other device
+Sync	Expired Google access: sync pauses, one click on Reconnect resumes it
+Sync	Hostile or malformed notes from Drive are cleaned and cannot run code
+Sync	Sign out revokes access and keeps notes on the device
+Sync	Closing the Google pop-up leaves the app usable
+Sync	Only the app data folder is ever touched
+Sync	No script errors on either device
+Accessibility	axe WCAG 2.2 AA, notes view, desktop
+Responsive	No sideways scrolling, notes view, desktop
+Accessibility	axe WCAG 2.2 AA, orbits view, desktop
+Responsive	No sideways scrolling, orbits view, desktop
+Accessibility	axe WCAG 2.2 AA, live view, desktop
+Responsive	No sideways scrolling, live view, desktop
+Accessibility	axe WCAG 2.2 AA, graph view, desktop
+Responsive	No sideways scrolling, graph view, desktop
+Accessibility	axe WCAG 2.2 AA, nasa view, desktop
+Responsive	No sideways scrolling, nasa view, desktop
+Accessibility	axe WCAG 2.2 AA, notes view, phone
+Responsive	No sideways scrolling, notes view, phone
+Accessibility	axe WCAG 2.2 AA, orbits view, phone
+Responsive	No sideways scrolling, orbits view, phone
+Accessibility	axe WCAG 2.2 AA, live view, phone
+Responsive	No sideways scrolling, live view, phone
+Accessibility	axe WCAG 2.2 AA, graph view, phone
+Responsive	No sideways scrolling, graph view, phone
+Accessibility	axe WCAG 2.2 AA, nasa view, phone
+Responsive	No sideways scrolling, nasa view, phone
+Accessibility	axe WCAG 2.2 AA in the dark theme, every section and the editor, desktop
+Accessibility	axe WCAG 2.2 AA in the dark theme, every section and the editor, phone
+Themes	Theme switch: System follows the device, Dark is remembered after a reload, back to System
+Themes	Keyboard: N starts a new note (outside text boxes)
+Layout	Wide screen opens notes first: Files | Note (Graph behind), no astronomy panes
+Layout	The sidebar opens the astronomy panes together, in one group on the right
+Layout	Dragging a tab splits the pane; the orbit model and ISS tracker run side by side
+Layout	The arrangement is remembered after a reload
+Layout	Delete closes the focused tab; the app keeps working; / brings Files back
+Layout	A header link reopens a closed pane and marks it current
+Layout	Reset layout restores the default arrangement
+Layout	A pane hidden behind another tab keeps updating without errors
+Layout	A damaged or hostile saved layout is ignored; the default loads
+Layout	No script errors while arranging panes
+Layout	Wide screens load the pane code
+Layout	Phones keep one section at a time and never download the pane code
+Editor	Edit opens the live-preview editor: headings, links and tags are styled as you type
+Editor	Markdown marks are hidden, except on the line being edited
+Editor	Clicking a task checkbox ticks it in the text
+Editor	[[ suggests note titles; Enter completes the link
+Editor	# suggests tags; Esc closes the list without leaving the editor
+Editor	Ctrl+B, Ctrl+I and Ctrl+K add bold, italics and a link
+Editor	Enter continues a list; typing / in the editor types a slash
+Accessibility	axe WCAG 2.2 AA, editor, desktop
+Editor	Preview shows the rendered note beside the editor, and the choice is remembered
+Editor	Ctrl+S saves exactly what was typed
+Editor	No script errors while editing
+Security	XSS: hostile text in the editor stays text (nothing runs, no elements injected)
+Resilience	Editor code fails to download: the plain text box still edits and saves
+Editor	Phones fetch the editor only when a note is edited, and it works there
+Accessibility	axe WCAG 2.2 AA, editor, phone
+Responsive	No sideways scrolling, editor, phone
+Organise	Folders: "New folder…" in a note's folder menu makes the folder and moves the note; folders nest and count their notes
+Organise	A folder closes and opens with a click, and stays as it was after a reload
+Organise	P pins the open note to the top of the list; the Pin button unpins it
+Organise	Sorting A–Z orders the notes by title, and the choice is remembered
+Organise	D opens today's daily note in the Daily folder, filled from the daily template; pressing it again opens the same note
+Organise	A template makes a new note with the date filled in
+Organise	Unlinked mentions are listed under the note; Link turns the first one into a [[link]] (code left alone)
+Organise	Renaming a folder moves everything inside it; deleting a folder moves its notes up a level and deletes none
+Security	Hostile folder names are cleaned and shown as text (no code runs, no climbing out with ../ or hidden folders)
+Organise	No script errors while organising
+Auto-sort	A new note starts in the Inbox (listed first); on save a clear match files it by itself, and says where
+Auto-sort	Undo puts it back in the Inbox, and it is not filed again by itself
+Auto-sort	An Inbox note shows a suggested folder with the reason, and tag ideas; one click moves it or adds a tag
+Accessibility	axe WCAG 2.2 AA, suggestion card
+Auto-sort	Sort (asked for) files the Inbox notes that clearly match, Saturn included, and leaves the rest (Groceries stays)
+Auto-sort	With automatic filing turned off, notes stay in the Inbox (choice remembered); unclear notes say so
+Auto-sort	No script errors while sorting
+Accessibility	axe WCAG 2.2 AA, suggestion card and Inbox, dark theme
+AI search	Off until asked for: no model or AI code is downloaded, and search offers to turn it on
+AI search	Turning it on asks first (sizes, privacy), downloads the model once and reads every note
+Security	AI search sends nothing: only GET requests for the model files; the engine comes from this site, not a CDN
+AI search	Search finds notes by meaning, not only words: a planet question finds planets, a spaceflight one finds missions
+Accessibility	axe WCAG 2.2 AA, AI search box and the search with "By meaning" results
+AI search	Each note lists related notes by meaning (ones it is not already linked with)
+AI search	An edited note is read again: after an edit it is found by its new meaning
+AI search	Next visit: it turns itself back on from the browser's copy, with no new download
+AI search	"Turn off and remove" deletes the model and every stored vector from the browser
+AI search	No script errors with AI search
+Resilience	Model unreachable: AI search says it could not start (Try again); ordinary search keeps working
+Release	Version 2.0: people with notes from before see "What's new" once; new visitors do not; old notes load unchanged
+NASA	Sky today shows NASA's picture of the day: photo, title, credit and explanation (code loaded only now)
+NASA	Without a server set up, NASA is asked directly with its public demo key, and the pane says so
+NASA	Previous day, the date picker and Today load those days; Next is off on today
+NASA	A video day shows its thumbnail and a "Watch the video" link (no embedded player)
+NASA	Save to notes keeps the picture, its text and a link to the source as a new note
+NASA	Asteroids: this week's close approaches, closest first, with the hazardous ones flagged and a chart
+NASA	Week arrows load other weeks; Save to notes makes a table note
+NASA	Answers are kept in the browser: coming back asks NASA again for nothing
+NASA	NASA's limit reached: a clear message about the demo key, and Try again works afterwards
+NASA	Offline: says NASA could not be reached, instead of breaking
+NASA	No script errors in the NASA panes
+Security	XSS: hostile text and javascript: links from NASA are shown as text or dropped
+NASA	With your Worker set up, the browser only talks to it (never to api.nasa.gov) and sends no key
+NASA	Worker reports NASA's limit: the message is shown
+NASA	Phones: NASA in the header shows both, one above the other, with no sideways scrolling and a compact header
+Folder	Chrome and Edge offer "Open a folder"; opening one brings its notes in (subfolders too) and writes the app's notes out
+Folder	Untouched sample notes, hidden folders (.obsidian) and files over 2 MB are left out, and the box says so
+Folder	Edits and new files made in another program (Zed, Obsidian) appear within a few seconds
+Folder	Editing and renaming a note rewrites and renames its file, in the same subfolder
+Folder	Deleting a note moves its file to .trash (never destroyed); Undo puts it back in its subfolder
+Folder	Changed in both places at once: both versions are kept, the other as a conflict copy
+Folder	A file changed while its note is open for editing: saving keeps both versions
+Folder	A file deleted in another program removes its note (and tells Drive sync)
+Folder	After a reload the folder is remembered and reconnects by itself
+Folder	When the browser asks again for permission: Reconnect appears, edits wait in the browser, then reach the folder
+Accessibility	axe WCAG 2.2 AA, notes folder box (Reconnect), desktop
+Security	Folder: odd or hostile titles stay inside the folder as safe file names; hostile files stay text
+Folder	Close folder: back to browser-only storage; the files and the notes both stay
+Folder	No script errors while using a notes folder
+Folder	Firefox, Safari, iPhone: no folder box; "Download .zip" gives every note as a .md file in a valid zip
+Folder	"Import folder" brings in every .md file from a folder (works in every browser), skipping hidden ones
+Folder	Brave: says how to switch the folder feature on (brave://flags)
+Graph	The Graph tab draws every note as a dot and every [[link]] as a line (code loaded only now)
+Graph	Hovering a dot names it; clicking it opens that note
+Graph	Clicking a not-yet-written note creates it; the graph updates with the new note and link
+Graph	Scrolling zooms in; dragging the background pans
+Graph	A dot can be dragged to a new place, and dragging it does not open the note
+Graph	Options: Tags add tag dots; Unlinked notes can be hidden; This note only narrows to the open note; choices are remembered
+Graph	The same links as a list for keyboard and screen readers; its buttons open notes
+Graph	Keyboard: + zooms in and 0 fits the graph again
+Graph	The graph stops animating while its tab is hidden
+Security	XSS: hostile note titles and links in the graph and its list stay text
+Graph	No script errors in the graph
+Graph	Phones: Graph in the header shows the graph; tapping a dot opens the note
+Navigation	Ctrl+O opens the quick switcher, focused, most recently edited note first
+Navigation	A few letters ("kplaw") find the note; Enter opens it and closes the switcher
+Navigation	Shift+Enter creates the note; Esc closes the palette but keeps the edit; switching away saves it
+Navigation	Arrow keys move the highlighted result (wrapping); Esc closes and returns focus
+Navigation	Ctrl+P runs commands: "orbits mars" brings Orbits forward with Mars selected
+Navigation	Commands fit the moment: Edit while reading, Save and Cancel while editing
+Navigation	Ctrl+Shift+F finds text inside notes ("a phrase" plus words) with the matches marked
+Navigation	Opening a search result marks the words in the note
+Navigation	A #tag in search keeps only notes with that tag
+Accessibility	axe WCAG 2.2 AA, palette open, desktop
+Security	XSS: hostile note titles and text in switcher and search results stay text
+Navigation	No script errors in the palette
+Navigation	Phones: the Search button opens the palette; tapping a result opens the note
+Accessibility	axe WCAG 2.2 AA, palette open, phone
+Accessibility	Keyboard: / focuses search
+Accessibility	Keyboard: Tab from search reaches the New button
+Performance	Page interactive (DOMContentLoaded, local server)
+Performance	First load (HTML + app JS + CSS), gzipped, under 60 KB
+Performance	Pane layout code (wide screens only), gzipped, under 120 KB
+Performance	NASA panes code (fetched when first shown), gzipped, under 10 KB
+Performance	Notes folder code (Chrome and Edge only), gzipped, under 5 KB
+Performance	Graph code (fetched when the graph is first shown), gzipped, under 15 KB
+Performance	Editor code (fetched for editing), gzipped, under 130 KB

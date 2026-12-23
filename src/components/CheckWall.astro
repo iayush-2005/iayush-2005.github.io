@@ -1,0 +1,50 @@
+---
+// Every square is one real test. The names come from src/data/checks/<project>.tsv ("group<tab>name").
+import { readFileSync } from 'node:fs';
+interface Props { id: string; what: string }
+const { id, what } = Astro.props;
+const checks = readFileSync(`src/data/checks/${id}.tsv`, 'utf8').trim().split('\n').map((l) => l.split('\t'));
+const groups = [...new Set(checks.map((c) => c[0]))];
+checks.sort((a, b) => groups.indexOf(a[0]) - groups.indexOf(b[0]));
+---
+<div class="wall" data-checks={JSON.stringify(checks)}>
+  <p>Each square is one of the {checks.length} {what}. Point at one, tap it or use the slider to read what it checks.</p>
+  <div class="squares" aria-hidden="true">{checks.map(() => <i></i>)}</div>
+  <div class="row">
+    <label for="pick">Test</label>
+    <input type="range" id="pick" min="1" max={checks.length} value="1" />
+    <button type="button" class="replay">Light them up</button>
+  </div>
+  <p class="which"><strong>1. {checks[0][0]}</strong> <span>{checks[0][1]}</span></p>
+</div>
+<script>
+  const wall = document.querySelector<HTMLElement>('.wall')!;
+  const checks: [string, string][] = JSON.parse(wall.dataset.checks!);
+  const squares = [...wall.querySelectorAll('i')], range = wall.querySelector('input')!, which = wall.querySelector<HTMLElement>('.which')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const pick = (k: number) => {
+    wall.querySelector('.on')?.classList.remove('on'); squares[k].classList.add('on');
+    range.value = String(k + 1); range.setAttribute('aria-valuetext', `${k + 1}. ${checks[k][0]}: ${checks[k][1]}`);
+    which.children[0].textContent = `${k + 1}. ${checks[k][0]}`; which.children[1].textContent = checks[k][1];
+  };
+  // Neighbouring groups get a different shade.
+  let shade = 0;
+  squares.forEach((s, k) => { if (k && checks[k][0] !== checks[k - 1][0]) shade = (shade + 1) % 3; s.className = 's' + shade; });
+  const over = (e: Event) => { const k = squares.indexOf(e.target as HTMLElement); if (k >= 0) { clearInterval(timer); pick(k); } };
+  wall.addEventListener('pointerover', over); wall.addEventListener('click', over);
+  range.addEventListener('input', () => { clearInterval(timer); pick(+range.value - 1); });
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const replay = () => {
+    clearInterval(timer);
+    if (calm.matches) return pick(checks.length - 1);
+    squares.forEach((s) => s.classList.add('off'));
+    let k = 0;
+    timer = setInterval(() => { squares[k].classList.remove('off'); pick(k); if (++k === squares.length) clearInterval(timer); }, 28);
+  };
+  wall.addEventListener('pointerover', () => squares.forEach((s) => s.classList.remove('off')));
+  range.addEventListener('input', () => squares.forEach((s) => s.classList.remove('off')));
+  wall.querySelector('.replay')!.addEventListener('click', replay);
+  pick(0);
+  const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { watch.disconnect(); if (!calm.matches) replay(); } }, { threshold: 0.4 });
+  watch.observe(wall.querySelector('.squares')!);
+</script>

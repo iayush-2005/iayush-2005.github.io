@@ -2,9 +2,15 @@
 
 My portfolio: **https://iayush-2005.github.io/**
 
-Static pages built with [Astro](https://astro.build). No tracking, no cookies, about 42 KB on a first
-visit before images. The planets on the home page are worked out by the orbit engine from
-[AstroNotes](https://github.com/iayush-2005/astronotes).
+Static pages built with [Astro](https://astro.build). No tracking, no cookies, about 67 KB for the whole
+home page, 3D scene and demos included.
+
+- **The solar system** is plain WebGL 2 (`src/scripts/space.ts`), no library and no image files. Positions come from the orbit engine in [AstroNotes](https://github.com/iayush-2005/astronotes).
+- **The note sorter** runs AstroNotes' real auto-sort scoring (`src/lib/autosort.ts`).
+- **The import guard** is a small version of [autodep](https://github.com/iayush-2005/autodep)'s typo check (`src/lib/guard.ts`).
+- **The test walls** list the projects' real tests (`src/data/checks/`).
+
+Without WebGL or JavaScript there is still a drawing and all the text. With "reduce motion" turned on, nothing moves until asked.
 
 ## Change something
 
@@ -13,6 +19,7 @@ visit before images. The planets on the home page are worked out by the orbit en
 | Projects | `src/data/projects.yaml` |
 | Name, intro, links, CV, photo | `src/data/profile.ts` |
 | Posts | Copy `src/content/notes/example-post.md` |
+| Test names on the walls | `src/data/checks/<id>.tsv`, and the number in `projects.yaml` |
 | Colours and layout | `src/styles/site.css` |
 
 **Add a project:** copy a block in `projects.yaml` and change it. It gets its own page and a place on
@@ -41,7 +48,8 @@ npm run og                        # optional, after a build: link-preview pictur
 
 Every page, in light and dark, on desktop and phone: accessibility (axe, WCAG 2.2 AA), broken links,
 no sideways scrolling at 320 px, under 100 KB without images, nothing loaded from other websites, and a
-title, description and link preview. The planets are compared with AstroNotes' Rust engine.
+title, description and link preview. The planets are compared with AstroNotes' Rust engine, and the scene,
+the demos, the pause button, keyboard use and reduced motion are all tested.
 
 ## Living next to AstroNotes
 

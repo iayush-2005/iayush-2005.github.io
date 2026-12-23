@@ -1,35 +1,34 @@
-// Draws the link-preview pictures in public/og/ (home, and one per project).
+// Draws the link-preview pictures in public/og/ (home, and one per project) from the 3D scene.
 // Run after adding a project:  npm run build && npm run og
 // A project without its own picture uses the home one, so this step is optional.
 import { chromium } from 'playwright';
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { extname } from 'node:path';
 
-const font = readFileSync('node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2').toString('base64');
-const html = readFileSync('dist/index.html', 'utf8');
-const planets = html.match(/<svg viewBox="14 14 532 532"[\s\S]*?<\/svg>/)[0].replace(/<text[\s\S]*?<\/text>/g, '').replace(/<title[\s\S]*?<\/title>/, '');
 const ids = readdirSync('dist/projects', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const pick = (h, re) => h.match(re)[1].trim();
-const cards = [
-  ['home', pick(html, /<h1[^>]*>([\s\S]*?)<\/h1>/), 'Ayush Thakur'],
-  ...ids.map((id) => {
-    const h = readFileSync(`dist/projects/${id}/index.html`, 'utf8');
-    return [id, pick(h, /<h1[^>]*>([\s\S]*?)<\/h1>/), 'A project by Ayush Thakur', pick(h, /<meta name="description" content="([^"]*)"/)];
-  }),
-];
+const VIEW = [-1, 5, 4, 2, 3, 7, 6]; // home shows everything; projects get a planet each
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 mkdirSync('public/og', { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-for (const [id, title, who, line = ''] of cards) {
-  await page.setContent(`<style>
-    @font-face{font-family:S;font-weight:100 900;src:url(data:font/woff2;base64,${font})}
-    body{margin:0;width:1200px;height:630px;background:#2434b0;color:#fff;font-family:S;position:relative;overflow:hidden}
-    svg{position:absolute;right:-150px;top:-65px;width:760px;height:760px}
-    .ring{fill:none;stroke:#fff;stroke-opacity:.32}.sun{fill:#ffc93c}.planet{fill:#fff}.earth{fill:#8ff0cf}.mars{fill:#ffab8f}
-    div{position:absolute;left:72px;top:72px;bottom:64px;width:${line ? 545 : 600}px;display:flex;flex-direction:column}
-    h1{font-size:${line ? 92 : 70}px;line-height:1.08;letter-spacing:-.02em;margin:0 0 28px}p{font-size:33px;line-height:1.35;margin:0}.who{margin-top:auto;font-weight:600}
-  </style>${planets}<div><h1>${title}</h1><p>${line}</p><p class="who">${who}</p></div>`);
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: `public/og/${id}.png` });
-  console.log(`public/og/${id}.png`);
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
+await page.route('http://site.test/**', (r) => {
+  const path = 'dist' + new URL(r.request().url()).pathname.replace(/\/$/, '/index.html');
+  return existsSync(path) ? r.fulfill({ body: readFileSync(path), contentType: TYPES[extname(path)] ?? 'application/octet-stream' }) : r.fulfill({ status: 404 });
+});
+for (const [k, id] of ['home', ...ids].entries()) {
+  const h = readFileSync(id === 'home' ? 'dist/index.html' : `dist/projects/${id}/index.html`, 'utf8');
+  const title = pick(h, /<h1[^>]*>([\s\S]*?)<\/h1>/), line = id === 'home' ? '' : pick(h, /<meta name="description" content="([^"]*)"/);
+  await page.goto('http://site.test/');
+  await page.waitForSelector('.hero.live');
+  await page.evaluate((i) => document.querySelector(`[data-go="${i}"]`).click(), VIEW[k % VIEW.length]);
+  await page.addStyleTag({ content: `header, .console, .tag, main > :not(.hero) { display: none !important } .hero { height: 630px } .words { visibility: hidden; position: absolute; left: 0; top: 0; width: 640px; height: 630px; max-width: none }
+    .stage { position: absolute; left: 600px; top: 0; width: 600px; height: 630px } .hero .wrap { width: 100%; height: 630px; min-height: 0; padding: 0; display: block; max-width: none }
+    #card { position: absolute; left: 72px; top: 72px; bottom: 60px; width: ${line ? 530 : 570}px; display: flex; flex-direction: column; font-family: var(--slab) }
+    #card h1 { font-size: ${line ? 88 : 66}px; line-height: 1.08; margin: 0 0 26px } #card p { font-size: 32px; line-height: 1.35; margin: 0 } #card .who { margin-top: auto; font-weight: 600 }` });
+  await page.evaluate(([t, l, w]) => { const d = document.createElement('div'); d.id = 'card'; d.innerHTML = `<h1>${t}</h1><p>${l}</p><p class="who">${w}</p>`; document.querySelector('.hero').append(d); }, [title, line, id === 'home' ? 'Ayush Thakur' : 'A project by Ayush Thakur']);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `public/og/${id}.jpg`, type: "jpeg", quality: 88 });
+  console.log(`public/og/${id}.jpg`);
 }
 await browser.close();

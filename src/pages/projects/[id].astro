@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import CheckWall from '../../components/CheckWall.astro';
+import Demo from '../../components/Demo.astro';
 import Shot from '../../components/Shot.astro';
 import { getProjects } from '../../lib/content';
 export async function getStaticPaths() {
@@ -12,7 +14,7 @@ const p = project.data;
 <Base title={p.name} description={p.tagline} card={project.id} type="article">
   <article class="wrap case">
     <header>
-      <h1>{p.name}</h1>
+      <h1 style={`view-transition-name: name-${project.id}`}>{p.name}</h1>
       <p class="lead">{p.tagline}</p>
       <p class="status">{p.status}</p>
       <p class="actions">
@@ -25,8 +27,10 @@ const p = project.data;
       <h2 id="built">What I built</h2>
       <ul>{p.built.map((b) => <li>{b}</li>)}</ul>
     </section>
+    {p.demo && <section class="wide" aria-labelledby="try"><h2 id="try">Try it</h2><Demo name={p.demo} /></section>}
     <section aria-labelledby="proof">
       <h2 id="proof">How you can check it</h2>
+      {p.checks && <CheckWall id={project.id} what={p.checks} />}
       <dl class="proof">
         {p.proof.map((x) => (
           <div><dt>{x.url ? <a href={x.url}>{x.label}</a> : x.label}</dt><dd>{x.detail}</dd></div>
