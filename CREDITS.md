@@ -10,7 +10,9 @@ one data file for all projects and a full write-up per project come from looking
 | --- | --- | --- | --- |
 | [Astro](https://astro.build), with its sitemap and check packages | Building the pages | MIT | No |
 | [Roboto Slab](https://github.com/googlefonts/robotoslab), packaged by [Fontsource](https://fontsource.org) | Headings | Apache-2.0 | Yes, one file |
-| [AstroNotes](https://github.com/iayush-2005/astronotes) orbit engine | The planets on the home page | MIT (my own) | Yes |
+| [AstroNotes](https://github.com/iayush-2005/astronotes) orbit engine and auto-sort | The solar system and the note sorter | MIT (my own) | Yes |
+| [autodep](https://github.com/iayush-2005/autodep) name checks and package list | The import guard | MIT (my own) | Yes |
+| [top-pypi-packages](https://hugovk.dev/top-pypi-packages/) | Order of the package list, through autodep | Public download counts | Yes, as data |
 | [TypeScript](https://www.typescriptlang.org), [Playwright](https://playwright.dev) | Type checks and browser tests | Apache-2.0 | No |
 | [axe-core](https://github.com/dequelabs/axe-core) | Accessibility tests | MPL-2.0 | No, tests only |
 

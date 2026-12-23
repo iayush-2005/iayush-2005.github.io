@@ -56,7 +56,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
 // 3. Accessibility, layout, weight and privacy, on every page.
 for (const p of pages) {
@@ -66,9 +66,11 @@ for (const p of pages) {
       const page = await context.newPage();
       const errors = [], outside = [], loaded = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('console', (m) => m.type() === 'error' && !/^\[\.WebGL.*Performance/.test(m.text()) && errors.push(m.text()));
       page.on('request', (r) => (r.url().startsWith(base) ? loaded.push(r.url()) : r.url().startsWith('data:') || outside.push(r.url())));
       await page.goto(base + p, { waitUntil: 'networkidle' });
+      await page.evaluate(async () => { for (const d of document.querySelectorAll('.demo, .squares')) { d.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 250)); } scrollTo(0, 0); });
+      await page.waitForTimeout(p.includes('projects/') || p === '/' ? 2500 : 200); // let moving parts settle
       await page.evaluate(axe);
       const { violations } = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
       check(`${p} ${device} ${colorScheme}: accessibility (axe, WCAG 2.2 AA)`, !violations.length, violations.map((v) => `${v.id}: ${v.nodes[0].target}`).join('; '));
@@ -133,22 +135,69 @@ for (const p of pages) {
   }
   check('Planet names stay clear of other planets and the edges', covered / days < 0.02, `${covered} of ${days} sampled days overlap`);
 
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  // The 3D scene: it draws, it moves, it stops when asked, and it can be driven without a mouse.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   await page.goto(base);
-  const earth = () => page.getAttribute('.earth', 'cx');
-  const before = await earth();
-  await page.fill('#orrery-date', '2005-06-15');
-  await page.dispatchEvent('#orrery-date', 'change');
-  const moved = await earth();
-  await page.click('#orrery-today');
-  check('Choosing a date moves the planets, and Today brings them back', moved !== before && (await earth()) === before);
+  await page.waitForSelector('.hero.live .sky');
+  const say = () => page.textContent('#readout'), day = () => page.inputValue('#date');
+  const colours = () => page.locator('.hero').screenshot({ type: 'png' });
+  const start = await day();
+  await page.waitForTimeout(1500);
+  check('Time runs by itself, and the date follows', (await day()) > start);
+  await page.focus('#play'); await page.keyboard.press('Enter');
+  await page.waitForTimeout(600);
+  const stopped = await day(), still = await colours();
+  await page.waitForTimeout(1800);
+  check('Pause stops it (WCAG 2.2.2)', (await day()) === stopped && (await page.textContent('#play')) === 'Play');
+  await page.focus('[data-go="5"]'); await page.keyboard.press('Enter');
+  await page.waitForTimeout(3000);
+  check('Keyboard: choosing Saturn flies there and gives its facts', /^Saturn is [\d.]+ billion km from the Sun/.test(await say()) && (await page.getAttribute('[data-go="5"]', 'aria-pressed')) === 'true' && !still.equals(await colours()));
+  await page.fill('#date', '2005-06-15'); await page.dispatchEvent('#date', 'change');
+  await page.waitForTimeout(2500);
+  const then = await say();
+  await page.click('#today'); await page.waitForTimeout(2500);
+  check('Choosing a date moves the planets, and Today brings them back', (await day()) === start && (await say()) !== then);
   await context.close();
+
+  const calm = await browser.newContext({ reducedMotion: 'reduce' });
+  const slow = await calm.newPage();
+  await slow.goto(base); await slow.waitForSelector('.hero.live'); const d0 = await slow.inputValue('#date'); await slow.waitForTimeout(1200);
+  check('Reduced motion: nothing moves until asked', (await slow.inputValue('#date')) === d0 && (await slow.textContent('#play')) === 'Play');
+  await calm.close();
+
+  const old = await browser.newContext();
+  await old.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return k === 'webgl2' ? null : get.call(this, k, ...a); }; });
+  const flat = await old.newPage();
+  await flat.goto(base); await flat.waitForTimeout(500);
+  const cx = await flat.getAttribute('.earth', 'cx');
+  await flat.fill('#date', '2005-03-15'); await flat.dispatchEvent('#date', 'change');
+  check('Without WebGL: the drawing stays, and dates still work', (await flat.isVisible('.flat')) && (await flat.getAttribute('.earth', 'cx')) !== cx && !(await flat.isVisible('#picks')));
+  await old.close();
+
+  const demos = await browser.newContext({ reducedMotion: 'reduce' });
+  const demo = await demos.newPage();
+  await demo.goto(base);
+  for (const [label, want] of [['Mirror', 'Filed in Telescopes.'], ['Moons', 'Filed in Planets.'], ['Dinner', 'Filed in Recipes.'], ['Unclear', 'Stays in the Inbox.']]) {
+    await demo.click(`.sort button:has-text("${label}")`);
+    const got = await demo.textContent('.sort .result');
+    check(`Auto-sort demo: ${label}`, got.startsWith(want), got);
+  }
+  await demo.fill('.guard textarea', 'import os, yaml\nfrom PIL import Image\nimport reqeusts\nimport python_requests as r\nimport zzqx_tool\n# import nothing\n<img src=x onerror=alert(1)>');
+  await demo.click('.guard button[type=submit]');
+  await demo.waitForSelector('.lanes li');
+  const lanes = await demo.$$eval('.lanes li', (l) => l.map((x) => x.className + ':' + x.querySelector('.token').textContent));
+  check('Guard demo: built in, passed, stopped and unknown imports', lanes.join() === 'builtin:os,ok:PyYAML,ok:Pillow,stopped:reqeusts,stopped:python_requests,unknown:zzqx_tool', lanes.join());
+  await demo.goto(base + '/projects/astronotes/');
+  await demo.focus('#pick'); await demo.keyboard.press('End');
+  const wall = await demo.$$eval('.squares i', (l) => l.length), listed = readFileSync('src/data/projects.yaml', 'utf8');
+  check('Test wall: one square per check, the same number as the text, usable by keyboard', listed.includes(`label: ${wall} browser checks`) && (await demo.textContent('.which')).startsWith(`${wall}.`), String(wall));
+  await demos.close();
 
   const plain = await browser.newContext({ javaScriptEnabled: false });
   const quiet = await plain.newPage();
   await quiet.goto(base);
-  check('Works without JavaScript', (await quiet.isVisible('.earth')) && (await quiet.isVisible('#projects')) && !(await quiet.isVisible('#orrery-form')));
+  check('Works without JavaScript', (await quiet.isVisible('.earth')) && (await quiet.isVisible('#projects')) && !(await quiet.isVisible('#time')));
   await plain.close();
 }
 

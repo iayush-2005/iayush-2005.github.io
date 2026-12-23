@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Orrery from '../components/Orrery.astro';
+import Demo from '../components/Demo.astro';
 import Shot from '../components/Shot.astro';
 import { profile } from '../data/profile';
 import { getProjects } from '../lib/content';
@@ -24,7 +25,7 @@ const projects = await getProjects();
     {projects.map(({ id, data: p }) => (
       <article class="project">
         <div class="body">
-          <h3><a href={`/projects/${id}/`}>{p.name}</a></h3>
+          <h3 style={`view-transition-name: name-${id}`}><a href={`/projects/${id}/`}>{p.name}</a></h3>
           <p class="status">{p.status}</p>
           <p>{p.summary}</p>
           <ul class="proof-short">
@@ -35,7 +36,7 @@ const projects = await getProjects();
             <a href={p.links[0].url}>{p.links[0].label}</a>
           </p>
         </div>
-        <Shot project={p} />
+        {p.demo ? <Demo name={p.demo} /> : <Shot project={p} />}
       </article>
     ))}
   </section>

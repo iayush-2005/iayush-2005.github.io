@@ -10,7 +10,7 @@ const { title, description, card = 'home', type = 'website' } = Astro.props;
 const full = title ? `${title} | ${profile.name}` : `${profile.name}, software developer`;
 const url = new URL(Astro.url.pathname, Astro.site);
 // A page without its own preview card uses the home one.
-const og = new URL(existsSync(`public/og/${card}.png`) ? `/og/${card}.png` : '/og/home.png', Astro.site);
+const og = new URL(existsSync(`public/og/${card}.jpg`) ? `/og/${card}.jpg` : '/og/home.jpg', Astro.site);
 const hasNotes = (await getNotes()).length > 0;
 const home = Astro.url.pathname === '/';
 const missing = Astro.url.pathname.startsWith('/404');

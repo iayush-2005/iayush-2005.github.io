@@ -1,0 +1,31 @@
+---
+const code = `import json
+import yaml
+import requests
+from PIL import Image
+import reqeusts
+import my_ai_helper`;
+---
+<section class="demo guard" aria-labelledby="guard-h" data-demo>
+  <h3 id="guard-h">Send some imports through the guard</h3>
+  <div class="split">
+    <form>
+      <label for="guard-code">Python imports</label>
+      <textarea id="guard-code" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="2000">{code}</textarea>
+      <div class="row">
+        <button type="submit" class="button">Check them</button>
+        <span role="group" aria-label="Add a line" class="chips">
+          <button type="button" data-line="import numppy">+ typo</button>
+          <button type="button" data-line="import cv2">+ odd name</button>
+          <button type="button" data-line="import python_requests">+ AI invention</button>
+        </span>
+      </div>
+    </form>
+    <div class="gate"><ol class="lanes"></ol></div>
+  </div>
+  <p class="result" aria-live="polite">autodep reads imports as text, so the code itself never runs.</p>
+  <p class="small">A pocket version of autodep’s typo check that knows the 1,500 most downloaded packages. The real tool also asks PyPI about age, contents and known security problems.</p>
+</section>
+<script>
+  import '../scripts/guard-demo.ts';
+</script>

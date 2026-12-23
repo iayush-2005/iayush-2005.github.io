@@ -1,0 +1,172 @@
+Command line	Help and version
+Command line	Findings
+Command line	Helper scripts extras and test data
+Command line	Check exit codes
+Command line	Ignore setting
+Command line	Reports never change anything
+Command line	Anything but yes means no (n)
+Command line	Anything but yes means no ()
+Command line	Anything but yes means no (maybe)
+Command line	No terminal means no
+Command line	Write keeps the layout
+Command line	Install then write
+Command line	A failed install changes no files
+Command line	Stopped packages are neither installed nor written
+Command line	Optional and conditional packages are not installed
+Command line	Urls and poetry are left to their tools
+Command line	Scripts
+Command line	Pypi being down is a warning
+Command line	Usage errors
+Command line	Empty folder
+Command line	Bad settings are explained (.autodeprc-{)
+Command line	Bad settings are explained (.autodeprc-[)
+Command line	Bad settings are explained (.autodeprc-{"max_file_size": "9"})
+Command line	Bad settings are explained (.autodeprc-{"ignore": "x"})
+Command line	Bad settings are explained (.autodeprc-{"symlink_policy": "yes"})
+Command line	Bad settings are explained (.autodeprc-{"mapping": {"a": "--evil"}})
+Command line	Bad settings are explained (.autodeprc-{"mapping": []})
+Command line	Bad settings are explained (pyproject.toml-= broken)
+Command line	A project cannot lower its own safety
+Command line	Mapping setting
+Command line	Github and sarif
+Command line	File names cannot control the terminal
+Command line	Wrong shapes in pyproject (project = 1\ntool = 2\n)
+Command line	Wrong shapes in pyproject ([project]\nname='x'\ndependencies='requests'\n)
+Command line	Wrong shapes in pyproject ([project]\nname='x'\noptional-dependencies=1\ndynamic=['dependencies'])
+Command line	Wrong shapes in pyproject (dependency-groups = 3\n[project]\nname='x'\n)
+Command line	Named pipes do not hang
+Command line	Hostile text cannot break the output
+Command line	Plain autodep opens a session only in a terminal
+Declared packages	Requirement (requests-requests-requests-False)
+Declared packages	Requirement (flask[async, dotenv] >= 3 , < 4-flask-flask[async,dotenv]>=3,<4-False)
+Declared packages	Requirement (tomli==2.*; python_version < '3.11'-tomli-tomli==2.*-True)
+Declared packages	Requirement (pkg @ https://example.com/x.whl-pkg-None-False)
+Declared packages	Requirement (pkg @ git+ssh://host/x-pkg-None-False)
+Declared packages	Requirement (pkg (>=1.0)-pkg-None-False)
+Declared packages	Not a requirement
+Declared packages	Pyproject
+Declared packages	Requirements files
+Declared packages	Requirements written by powershell
+Declared packages	Poetry and pipenv versions are left alone
+Declared packages	Setup files are read but never run
+Declared packages	Things that cannot be read are reported
+Declared packages	Dynamic dependencies from a file
+Declared packages	Script header
+Safety guard	A normal package passes
+Safety guard	Suspicious packages are stopped (details0-only 3 days ago)
+Safety guard	Suspicious packages are stopped (details1-possible malware)
+Safety guard	Suspicious packages are stopped (details2-has no files)
+Safety guard	Suspicious packages are stopped (details3-no wheel)
+Safety guard	A missing package suggests the real one
+Safety guard	A package with other contents is stopped
+Safety guard	Lookalikes
+Safety guard	Known vulnerabilities
+Safety guard	Vulnerable newest version
+Safety guard	Pinned version (a==1.0-1.0)
+Safety guard	Pinned version (a[x]==2-2)
+Safety guard	Pinned version (a==1.*-)
+Safety guard	Pinned version (a>=1,==1.2-)
+Safety guard	Pinned version (a-)
+Safety guard	Pinned version (None-)
+Safety guard	Offline
+Safety guard	Private names are never sent anywhere
+Safety guard	Cache
+Safety guard	An unwritable cache is harmless
+Safety guard	Strange answers from pypi (answer0)
+Safety guard	Strange answers from pypi (answer1)
+Safety guard	Strange answers from pypi (answer2)
+Safety guard	Damaged wheels
+Safety guard	A large wheel index is fetched in two steps
+Safety guard	Strange names never reach the network
+Safety guard	Only pypi is ever contacted
+Safety guard	Cache folder follows the system
+Imports	Single names
+Imports	Local modules
+Imports	Local rules follow python
+Imports	Ambiguous names are never guessed
+Imports	Order of evidence
+Imports	Grouping keeps the strongest reason
+Imports	Environment is read from files
+Imports	Environment other kinds of metadata
+Imports	Damaged packages in an environment are skipped
+Installing	Only plain names pass
+Installing	Declared versions pass only when allowed
+Installing	No environment means no install
+Installing	Plan with pip
+Installing	Plan with uv
+Installing	Uv inside the project is not trusted
+Installing	Creating the environment is part of the plan
+Installing	Refusals
+Installing	Cooldown needs a new pip
+Installing	A python program inside the project is never started
+Installing	Force
+Installing	Running a plan
+Installing	Failed installs show why
+Installing	Subprocess gate
+Installing	Real install without internet and without running project code
+Release notes	Notes for the current version
+Release notes	Wrong tags stop the release (arguments0)
+Release notes	Wrong tags stop the release (arguments1)
+Release notes	Wrong tags stop the release (arguments2)
+Scanner	Finds imports everywhere in a file
+Scanner	Scopes
+Scanner	Test folders are development code
+Scanner	Syntax from a newer python still gives imports
+Scanner	Line fallback handles commas
+Scanner	Damaged files never stop the scan (def broken(:\n)
+Scanner	Damaged files never stop the scan (x = 1\x00\n)
+Scanner	Damaged files never stop the scan (\xff\xfe\x00bad)
+Scanner	Damaged files never stop the scan (# coding: nonsense\n)
+Scanner	Damaged files never stop the scan (content4)
+Scanner	Other encodings are understood
+Scanner	Notebooks
+Scanner	Old notebook format
+Scanner	Symlinks out of the project are refused
+Scanner	Symlinks can be skipped completely
+Scanner	Size limit
+Scanner	Environments and caches are not scanned
+Scanner	Package folders with generated sounding names
+Scanner	Script header
+Session and AI helper	Commands
+Session and AI helper	Changes need a yes
+Session and AI helper	Install offers to create the environment
+Session and AI helper	Allow
+Session and AI helper	Why does not ask pypi about private names
+Session and AI helper	Ai is off by default
+Session and AI helper	Ai settings
+Session and AI helper	Local questions ignore the proxy
+Session and AI helper	The key never shows up
+Session and AI helper	Questions send only the report
+Session and AI helper	Suggestions are verified
+Session and AI helper	Ai commands
+Session and AI helper	Unusable suggestions (no json)
+Session and AI helper	Unusable suggestions ({bad})
+Session and AI helper	Unusable suggestions ([1)
+Session and AI helper	Unusable servers
+Session and AI helper	Question text has no paths
+Wheels and names	Names
+Wheels and names	One typo (requests-reqeusts-True)
+Wheels and names	One typo (requests-request-True)
+Wheels and names	One typo (requests-requestss-True)
+Wheels and names	One typo (requests-raquests-True)
+Wheels and names	One typo (requests-requests-True)
+Wheels and names	One typo (requests-rqeuests2-False)
+Wheels and names	One typo (numpy-scipy-False)
+Wheels and names	One typo (abcd-abdc-True)
+Wheels and names	One typo (abcd-badc-False)
+Wheels and names	Wheel contents
+Wheels and names	Many loose modules are one package
+Wheels and names	Package knowledge
+Wheels and names	Lookalikes
+File edits	A file that changed meanwhile is left alone
+File edits	A wrong toml edit is never saved
+File edits	Line endings and permissions survive
+File edits	Development files
+File edits	Files that autodep should not edit (files0-pipenv install a)
+File edits	Files that autodep should not edit (files1-by hand)
+File edits	Files that autodep should not edit (files2-generated by another tool)
+File edits	Files that autodep should not edit (files3-dynamic)
+File edits	Not utf8
+File edits	Broken script header
+File edits	Versions that cannot be a lower bound
+File edits	Links out of the project are neither read nor written

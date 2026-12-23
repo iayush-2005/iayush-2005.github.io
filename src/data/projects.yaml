@@ -4,7 +4,8 @@
 #
 # Required: id (used in the address: /projects/<id>/), name, tagline, summary, status,
 #           problem, built, tech, proof, links
-# Optional: limits, image, terminal
+# Optional: limits, image, terminal, demo (an interactive part from src/components),
+#           checks (what to call the tests listed in src/data/checks/<id>.tsv)
 
 - id: astronotes
   name: AstroNotes
@@ -43,6 +44,8 @@
     - Google Drive sync is built and tested, but switched off on the public site.
     - Keeping notes in a folder needs Chrome, Edge or Opera. Other browsers can import and export instead.
     - AI search downloads about 50 MB the first time you turn it on.
+  demo: sort
+  checks: browser checks
   image:
     light: /images/astronotes-light.webp
     dark: /images/astronotes-dark.webp
@@ -74,7 +77,7 @@
     - An optional AI helper that can suggest a package but can’t install one. Its suggestions go through the same guard.
   tech: [Python, uv, pytest, mypy, Ruff, GitHub Actions]
   proof:
-    - label: 167 tests
+    - label: 172 tests
       detail: They cover the scanner, the guard, installs and file edits. The build fails if coverage drops below 85%.
       url: https://github.com/iayush-2005/autodep/tree/main/tests
     - label: Five Python versions
@@ -90,6 +93,8 @@
     - It isn’t on PyPI yet, so you install it from GitHub.
     - Imports that are put together while a program runs can’t be seen, because nothing is run.
     - It is tested on Linux. Windows and macOS tests run, but aren’t required to pass yet.
+  demo: guard
+  checks: tests
   terminal:
     caption: Findings from the example project in the repository, with the wording shortened.
     text: |

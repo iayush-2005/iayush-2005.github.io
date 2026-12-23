@@ -18,6 +18,8 @@ const projects = defineCollection({
     proof: z.array(z.strictObject({ label: z.string(), detail: z.string(), url: z.url().optional() })).min(1),
     links: z.array(link).min(1),
     limits: z.array(z.string()).optional(),
+    demo: z.enum(['sort', 'guard']).optional(),
+    checks: z.string().optional(),
     image: z
       .strictObject({ light: z.string(), dark: z.string().optional(), width: z.number(), height: z.number(), alt: z.string() })
       .optional(),
